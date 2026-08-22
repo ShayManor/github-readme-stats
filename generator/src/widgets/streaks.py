@@ -4,6 +4,7 @@ from datetime import date
 from ..models import StreakData
 from ..themes import THEMES
 from ..utils import escape, card_wrapper, safe_color
+from .attribution import FOOTER_H, attribution_text
 
 
 def _fmt_day(d: date, include_year: bool) -> str:
@@ -59,7 +60,9 @@ def render_streaks_widget(
     current_color = safe_color(s.get("color"), t["accent"])
     max_color = t["text"]
 
-    width, height = 380, 170
+    # The body already ends ~15px above the card edge, which the footer would
+    # sit on top of, so reserve FOOTER_H for it.
+    width, height = 380, 170 + FOOTER_H
 
     # Inner content is translated 36px down by card_wrapper's title strip, so
     # every y below is measured from that inner origin.
@@ -115,5 +118,7 @@ def render_streaks_widget(
     <text x="{bar_x + bar_w}" y="116" text-anchor="end"
           font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif"
           font-size="10" fill="{t["text_secondary"]}">{escape(longest_caption)}</text>'''
+
+    inner += attribution_text(t, 190, height - 36 - 8)
 
     return card_wrapper(inner, width, height, t, "Streaks")

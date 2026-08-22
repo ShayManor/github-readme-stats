@@ -3,6 +3,7 @@
 from ..models import ImpactWeek
 from ..themes import THEMES
 from ..utils import card_wrapper, safe_color
+from .attribution import FOOTER_H, attribution_text
 
 
 def render_impact_widget(weeks: list[ImpactWeek], theme_name: str = "dark", period: str = "6mo", settings: dict | None = None) -> str:
@@ -14,7 +15,9 @@ def render_impact_widget(weeks: list[ImpactWeek], theme_name: str = "dark", peri
     t = THEMES[theme_name]
     s = settings or {}
     line_color = safe_color(s.get("line_color"), t["accent"])
-    w, h = 380, 200
+    # The summary block already ends ~12px above the card edge, which the
+    # footer would sit on top of, so reserve FOOTER_H for it.
+    w, h = 380, 200 + FOOTER_H
     chart_x, chart_y = 40, 8
     chart_w, chart_h = 316, 82
 
@@ -31,6 +34,7 @@ def render_impact_widget(weeks: list[ImpactWeek], theme_name: str = "dark", peri
       <text x="0" y="14" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif"
             font-size="9" fill="{t["text_secondary"]}">commits over {period}</text>
     </g>'''
+        inner += attribution_text(t, 190, h - 36 - 8)
         return card_wrapper(inner, w, h, t, "Impact Timeline")
 
     max_commits = max((wk.commits for wk in weeks), default=1) or 1
@@ -91,5 +95,7 @@ def render_impact_widget(weeks: list[ImpactWeek], theme_name: str = "dark", peri
       <text x="0" y="14" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif"
             font-size="9" fill="{t["text_secondary"]}">commits over {period}</text>
     </g>'''
+
+    inner += attribution_text(t, 190, h - 36 - 8)
 
     return card_wrapper(inner, w, h, t, "Impact Timeline")

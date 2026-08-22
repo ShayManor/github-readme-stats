@@ -3,6 +3,7 @@
 from ..models import AchievementData
 from ..themes import THEMES
 from ..utils import escape, card_wrapper
+from .attribution import FOOTER_H, attribution_text
 
 
 def _achievement_icon_svg(icon_type: str, color: str) -> str:
@@ -69,5 +70,8 @@ def render_achievements_widget(
             font-size="10" fill="{t["text_secondary"]}">{escape(ach.subtitle)}{(" · " + escape(ach.event_date)) if ach.event_date else ""}</text>
     </g>'''
 
-    total_h = len(shown) * 56 + 50
+    # The last achievement row leaves only 14px below it, so reserve
+    # FOOTER_H for the attribution footer.
+    total_h = len(shown) * 56 + 50 + FOOTER_H
+    items += attribution_text(t, 190, total_h - 36 - 8)
     return card_wrapper(items, 380, total_h, t, "Achievements")

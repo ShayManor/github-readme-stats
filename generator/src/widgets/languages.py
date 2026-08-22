@@ -4,6 +4,7 @@ import math
 from ..models import LanguageData
 from ..themes import THEMES, LANG_COLORS, FOCUS_COLORS
 from ..utils import escape, card_wrapper
+from .attribution import FOOTER_H, attribution_text
 
 
 def render_languages_widget(languages: list[LanguageData], theme_name: str = "dark", settings: dict | None = None) -> str:
@@ -108,11 +109,7 @@ def render_languages_widget(languages: list[LanguageData], theme_name: str = "da
     # title="Languages", which adds a 36px translate to inner. The 36 is
     # already baked into the card height (rows_h + 36); the attribution
     # adds another 16 on top, positioned 8px from the bottom of the card.
-    footer_h = 16
+    footer_h = FOOTER_H
     card_h = rows_h + 36 + footer_h
-    inner += f'''
-    <text data-gh-attribution="1" data-gh-h="{footer_h}"
-          x="190" y="{card_h - 36 - 8}" text-anchor="middle"
-          font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif"
-          font-size="9" fill="{t["text_secondary"]}" opacity="0.5">Generated with gh-stats.com</text>'''
+    inner += attribution_text(t, 190, card_h - 36 - 8, footer_h)
     return card_wrapper(inner, 380, card_h, t, "Languages")

@@ -4,6 +4,7 @@ import math
 from ..models import GradeData
 from ..themes import THEMES, TAG_COLORS, GRADE_COLORS
 from ..utils import escape, card_wrapper, icon_svg
+from .attribution import FOOTER_H, attribution_text
 
 # Tokens that should render uppercase instead of title-cased (e.g. "ml-engineer"
 # → "ML Engineer", not "Ml Engineer").
@@ -132,7 +133,7 @@ def render_grade_widget(data: GradeData, theme_name: str = "dark", settings: dic
     # attribution. Matches the composite widget's footer convention so
     # the standalone grade widget feels visually consistent when it's
     # embedded on its own (the /api/<u>/grade.svg path).
-    footer_h = 16
+    footer_h = FOOTER_H
     card_h = (tags_y + tags_h + tag_padding) if data.tags else (stats_y + 54)
     card_h += footer_h
 
@@ -178,10 +179,6 @@ def render_grade_widget(data: GradeData, theme_name: str = "dark", settings: dic
     # card, so showing both would double-tag the same image.
     # Positioned in the inner-svg coordinate space (card_wrapper passes
     # title="" here, so inner is not vertically offset).
-    inner += f'''
-    <text data-gh-attribution="1" data-gh-h="{footer_h}"
-          x="190" y="{card_h - 8}" text-anchor="middle"
-          font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif"
-          font-size="9" fill="{t["text_secondary"]}" opacity="0.5">Generated with gh-stats.com</text>'''
+    inner += attribution_text(t, 190, card_h - 8, footer_h)
 
     return card_wrapper(inner, 380, card_h, t, "")

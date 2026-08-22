@@ -3,6 +3,7 @@
 from ..models import FocusCategory
 from ..themes import THEMES, FOCUS_COLORS
 from ..utils import escape, card_wrapper
+from .attribution import FOOTER_H, attribution_text
 
 
 def render_focus_widget(categories: list[FocusCategory], theme_name: str = "dark", period: str = "1y", settings: dict | None = None) -> str:
@@ -59,5 +60,8 @@ def render_focus_widget(categories: list[FocusCategory], theme_name: str = "dark
     <text x="16" y="{subtitle_y}" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif"
           font-size="9" fill="{t["text_secondary"]}" opacity="0.7">Recent activity · {period_display}</text>'''
 
-    card_h = len(cats) * 36 + 54
+    # The period subtitle leaves only 8px below it, so reserve FOOTER_H for
+    # the attribution footer.
+    card_h = len(cats) * 36 + 54 + FOOTER_H
+    items += attribution_text(t, 190, card_h - 36 - 8)
     return card_wrapper(items, 380, card_h, t, "Recent Focus")

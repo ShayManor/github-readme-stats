@@ -3,6 +3,7 @@
 from ..models import CollaboratorData
 from ..themes import THEMES
 from ..utils import escape, card_wrapper, safe_color
+from .attribution import attribution_text
 
 
 def render_collaborators_widget(collabs: list[CollaboratorData], theme_name: str = "dark", settings: dict | None = None) -> str:
@@ -49,4 +50,7 @@ def render_collaborators_widget(collabs: list[CollaboratorData], theme_name: str
     </g>'''
 
     total_h = len(collabs[:max_count]) * 50 + 48
+    # The rows already leave 26px of bottom padding, so the footer fits
+    # inside it and the card height is unchanged (reserved height 0).
+    items += attribution_text(t, 190, total_h - 36 - 8, 0)
     return card_wrapper(items, 380, total_h, t, "Top Collaborators")
