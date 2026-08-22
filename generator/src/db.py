@@ -251,6 +251,18 @@ def enrollments_today() -> int:
         return row["count"] if row else 0
 
 
+def enrollments_last_hour() -> int:
+    """Enrollments in the trailing 60 minutes. Reads `users.enrolled_at`
+    directly (ISO-8601 Zulu, so lexicographic order is chronological) rather
+    than keeping a second counter table."""
+    cutoff = (datetime.utcnow() - timedelta(hours=1)).isoformat(timespec="seconds") + "Z"
+    with _settings_conn() as c:
+        row = c.execute(
+            "SELECT COUNT(*) AS n FROM users WHERE enrolled_at >= ?", (cutoff,)
+        ).fetchone()
+        return row["n"] if row else 0
+
+
 def enrollment_rank(username: str) -> Optional[int]:
     """1-based position in overall enrollment order by enrolled_at. Used by
     tag rules that reward early users (e.g. the 'founder' tag).

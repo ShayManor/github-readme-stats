@@ -535,6 +535,13 @@ def auth_logout():
     return ("", 204)
 
 
+def _enrollment_capped() -> bool:
+    """True when a new enrollment would exceed the daily budget or the hourly
+    burst guard. Both protect the shared GitHub PAT."""
+    return (db.enrollments_today() >= config.ENROLLMENT_DAILY_CAP
+            or db.enrollments_last_hour() >= config.ENROLLMENT_HOURLY_CAP)
+
+
 @app.route("/api/auth/github/login", methods=["GET"])
 def auth_github_login():
     import secrets as _secrets
@@ -769,7 +776,7 @@ def compat_top_langs():
     # backstop; without it a botnet hitting random ?username= values
     # could exhaust the GitHub PAT budget.
     if db.get_settings(username) is None:
-        if db.enrollments_today() >= config.ENROLLMENT_DAILY_CAP:
+        if _enrollment_capped():
             return _placeholder_response("rate_limited", username)
         defaults = {
             "theme": "dark",
@@ -802,7 +809,7 @@ def get_user_data(username: str):
     if settings_row is None:
         # Daily cap is the abuse backstop: a botnet typing random names
         # can't burn through the GitHub PAT budget past this number.
-        if db.enrollments_today() >= config.ENROLLMENT_DAILY_CAP:
+        if _enrollment_capped():
             return jsonify({"status": "rate_limited"}), 429
         defaults = {
             "theme": "dark",
@@ -856,7 +863,7 @@ def _serve(username: str, widget_name: str) -> Response:
         # actually trigger a build, instead of returning a "building"
         # placeholder that nothing ever resolves. Same daily-cap +
         # triple-kickoff pattern as /api/<u>/data and /api/top-langs.
-        if db.enrollments_today() >= config.ENROLLMENT_DAILY_CAP:
+        if _enrollment_capped():
             return _placeholder_response("rate_limited", username)
         defaults = {
             "theme": "dark",
@@ -923,7 +930,16 @@ def _serve(username: str, widget_name: str) -> Response:
         # re-enqueues on payload-hash changes, so the user would otherwise
         # sit on "building" until GitHub data changed. Self-heal by
         # enqueuing a fresh build if nothing's in flight.
-        if not db.has_open_build(username):
+        #
+        # But only when the build genuinely hasn't landed. A completed build
+        # persists widget_data for the hash current_widget points at, so if
+        # that row exists this widget simply renders nothing for this user
+        # (`name` is drawn inside the composite and never stands alone;
+        # `achievements` is skipped when the user has authored none). Without
+        # this check every request re-enqueues a build that can never produce
+        # the SVG, pinning the worker and growing the prefetch queue.
+        built = db.get_current_widget_data(username) is not None
+        if not built and not db.has_open_build(username):
             db.enqueue_build(username)
             _kickoff_prefetch_async(username)
         return _placeholder_response("building", username, theme=theme)
@@ -960,7 +976,7 @@ def _serve_profile_widget(username: str) -> Response:
     settings_row = db.get_settings(username)
     just_enrolled = False
     if settings_row is None:
-        if db.enrollments_today() >= config.ENROLLMENT_DAILY_CAP:
+        if _enrollment_capped():
             return _placeholder_response("rate_limited", username)
         defaults = {
             "theme": "dark",

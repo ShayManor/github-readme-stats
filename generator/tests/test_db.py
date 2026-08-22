@@ -57,6 +57,18 @@ def test_enrollments_daily_counter(tmp_dbs):
     assert dbmod.enrollments_today() == 2
 
 
+def test_enrollments_last_hour_counts_only_recent(tmp_dbs):
+    dbmod.enroll("alice", {"theme": "dark"})
+    dbmod.enroll("bob", {"theme": "dark"})
+    assert dbmod.enrollments_last_hour() == 2
+    # Age one of them past the window; it must drop out of the burst count
+    # while still counting toward the daily total.
+    with dbmod._settings_conn() as c:
+        c.execute("UPDATE users SET enrolled_at='2020-01-01T00:00:00Z' WHERE username='alice'")
+        c.commit()
+    assert dbmod.enrollments_last_hour() == 1
+
+
 def test_enrollment_rank_is_case_insensitive(tmp_dbs):
     """GitHub returns logins with original casing ("ShayManor") but the users
     table stores them lowercased. Without normalization the founder-tag rule

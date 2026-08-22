@@ -127,7 +127,11 @@ DEV_DASHBOARD_PASSWORD = os.getenv("DEV_DASHBOARD_PASSWORD", "")
 FETCHER_URL = os.getenv("FETCHER_URL", "http://localhost:5001")
 FETCHER_INTERNAL_TOKEN = os.getenv("FETCHER_INTERNAL_TOKEN", "")
 REDIS_URL = os.getenv("REDIS_URL", "")
-ENROLLMENT_DAILY_CAP = int(os.getenv("ENROLLMENT_DAILY_CAP", "50"))
+ENROLLMENT_DAILY_CAP = int(os.getenv("ENROLLMENT_DAILY_CAP", "500"))
+# Burst guard. A new user costs ~37 GitHub REST calls (p90 ~104) against a
+# 5000/hr budget, and a launch spike arrives in one hour rather than spread
+# over a day, so the hourly ceiling is what actually protects the PAT.
+ENROLLMENT_HOURLY_CAP = int(os.getenv("ENROLLMENT_HOURLY_CAP", "60"))
 WIDGET_LRU_PER_USER = int(os.getenv("WIDGET_LRU_PER_USER", "10"))
 POLL_INTERVAL_MINUTES = int(os.getenv("GENERATOR_POLL_INTERVAL_MINUTES", "15"))
 
