@@ -226,6 +226,7 @@ type Props = {
   fetchDone: boolean
   fetchError: string | null
   widgetData: WidgetData | null
+  isDemoData: boolean
   me: Me
   onAuthChange?: (m: Me) => void
 }
@@ -239,6 +240,7 @@ export function WorkshopScreen({
   fetchDone,
   fetchError,
   widgetData,
+  isDemoData,
   me,
 }: Props) {
   const canEdit = !!me.login && me.login.toLowerCase() === username.toLowerCase()
@@ -744,6 +746,12 @@ export function WorkshopScreen({
         {/* Right preview area */}
         <div className="flex-1 flex items-start justify-center p-8 overflow-auto">
           <div className="relative">
+            {isDemoData && svgContent && (
+              <div className="flex items-center gap-1.5 mx-auto mb-3 w-fit rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] text-amber-700">
+                <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                Sample data until your stats finish building
+              </div>
+            )}
             {svgContent ? (
               <div dangerouslySetInnerHTML={{ __html: svgContent }} />
             ) : (
