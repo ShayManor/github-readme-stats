@@ -192,3 +192,14 @@ def test_fetch_async_dedupes_inflight(client, monkeypatch):
             break
         threading.Event().wait(0.05)
     assert fetch_calls["n"] == 1
+
+
+def test_rate_limit_body_is_not_classified_as_valid_user_data():
+    # A rate-limit body reaching the classifier must never take the success
+    # branch — that is what overwrote a good record with a blank card.
+    data = {"user": {"message": "API rate limit exceeded for user ID 123.",
+                     "documentation_url": "https://docs.github.com/"}}
+    assert apimod._is_github_not_found(data) is True
+    assert apimod._is_github_not_found({"user": {"login": "alice"}}) is False
+    assert apimod._is_github_not_found({"user": {"message": "Not Found"}}) is True
+    assert apimod._is_github_not_found({"user": None}) is True

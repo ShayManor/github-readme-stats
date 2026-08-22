@@ -242,6 +242,12 @@ def _is_github_not_found(data: dict) -> bool:
         return True
     if isinstance(user, dict) and user.get("message") == "Not Found":
         return True
+    # An error body (rate limit, abuse detection, anything else GitHub answers
+    # with a bare {"message": ...}) carries no login. It is not user data and
+    # must never be recorded as a successful fetch. github.py raises
+    # GitHubTransientError before we get here in practice; this is the backstop.
+    if isinstance(user, dict) and "login" not in user:
+        return True
     return False
 
 

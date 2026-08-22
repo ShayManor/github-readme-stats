@@ -58,11 +58,17 @@ def _raise_if_transient(resp) -> None:
     # budget at 0 (or a "secondary rate limit" message).
     if resp.status_code == 403 and resp.headers.get("X-RateLimit-Remaining") == "0":
         raise GitHubTransientError("REST rate limit exhausted")
+    if resp.status_code == 403 and "rate limit" in (resp.text or "").lower():
+        raise GitHubTransientError("REST rate limit exhausted")
     # GraphQL reports rate limits as HTTP 200 with an `errors` array — the same
     # 200 that a valid response uses — so the body has to be inspected.
     try:
         body = resp.json()
     except ValueError:
+        return
+    # REST list endpoints (events, repos, contributors) answer with a JSON
+    # array — only a GraphQL-shaped object can carry an `errors` block.
+    if not isinstance(body, dict):
         return
     for err in (body.get("errors") or []):
         if err.get("type") in ("RATE_LIMITED", "SERVICE_UNAVAILABLE"):
@@ -163,23 +169,27 @@ class DirectAPISource:
     def fetch_user_data(self, username: str) -> dict:
         """Fetch user profile data."""
         _assert_username(username)
-        return requests.get(
+        resp = requests.get(
             f"{self.base}/users/{username}",
             headers=self.headers,
             timeout=config.API_TIMEOUT,
-        ).json()
+        )
+        _raise_if_transient(resp)
+        return resp.json()
 
     def fetch_repos(self, username: str) -> list:
         """Fetch user repositories (owned + contributed to)."""
         _assert_username(username)
 
         def _get(repo_type: str):
-            return requests.get(
+            resp = requests.get(
                 f"{self.base}/users/{username}/repos",
                 headers=self.headers,
                 params={"per_page": 100, "sort": "pushed", "type": repo_type},
                 timeout=config.API_TIMEOUT,
-            ).json()
+            )
+            _raise_if_transient(resp)
+            return resp.json()
 
         # The two REST calls are independent — fire them in parallel so the
         # second isn't waiting on the first to come back.
@@ -209,8 +219,10 @@ class DirectAPISource:
             headers=self.headers,
             params={"per_page": 100},
             timeout=config.API_TIMEOUT,
-        ).json()
-        return resp if isinstance(resp, list) else []
+        )
+        _raise_if_transient(resp)
+        events = resp.json()
+        return events if isinstance(events, list) else []
 
     def fetch_commits(self, username: str, repos: list = None) -> list:
         """
@@ -529,6 +541,7 @@ class DirectAPISource:
                 timeout=config.API_TIMEOUT
             )
 
+            _raise_if_transient(resp)
             if resp.ok:
                 contributors = resp.json()
                 # Filter by minimum commits
@@ -536,6 +549,8 @@ class DirectAPISource:
                     c for c in contributors
                     if c.get("contributions", 0) >= min_commits
                 ]
+        except GitHubTransientError:
+            raise
         except Exception as e:
             print(f"Warning: Failed to fetch contributors from {repo_name}: {e}")
 
@@ -622,9 +637,12 @@ class DirectAPISource:
                 headers=self.headers,
                 timeout=config.API_TIMEOUT,
             )
+            _raise_if_transient(resp)
             if resp.ok:
                 data = resp.json()
                 return data if isinstance(data, dict) else {}
+        except GitHubTransientError:
+            raise
         except Exception:
             pass
         return {}
@@ -729,6 +747,8 @@ def _enrich_repo_languages(repos: list, source: GitHubDataSource) -> None:
             i = futures[fut]
             try:
                 repos[i]["language_bytes"] = fut.result() or {}
+            except GitHubTransientError:
+                raise
             except Exception:
                 repos[i]["language_bytes"] = {}
 
@@ -803,6 +823,8 @@ def _fetch_collaborators_data(
             full_name = futures[fut]
             try:
                 contributors_by_repo[full_name] = fut.result() or []
+            except GitHubTransientError:
+                raise
             except Exception as e:
                 print(f"    failed to fetch contributors for {full_name}: {e}")
                 contributors_by_repo[full_name] = []
