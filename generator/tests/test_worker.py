@@ -202,3 +202,30 @@ def test_process_one_records_render_event(monkeypatch, tmp_path):
     with dbmod.analytics_conn() as c:
         rows = c.execute("SELECT username, widget, kind FROM events").fetchall()
     assert ("alice", "composite", "render") in [(r["username"], r["widget"], r["kind"]) for r in rows]
+
+
+def test_render_adhoc_named_widget_renders_only_that_widget(tmp_dbs):
+    """A themed `/api/<u>/<widget>.svg` must not pay to render every other
+    widget just to throw them away — the override narrows `enabled`."""
+    dbmod.enroll("alice", {"theme": "midnight",
+                           "enabled": ["grade", "languages", "streaks"]})
+    fake_payload = {"user": {"login": "alice"}, "repos": [], "events": [],
+                    "commits": [], "total_commits": 0, "recent_commits": 0,
+                    "total_prs": 0, "collaborators_data": [], "avatar_b64": ""}
+    captured = {}
+
+    def fake_generate(payload, **kw):
+        captured.update(kw)
+        return {"grade": "<svg>g</svg>"}
+
+    with patch("src.worker.fetcher_client.get_data",
+               return_value={"data": fake_payload, "payload_hash": "h"}), \
+         patch("src.worker.processor.generate_widgets_from_github",
+               side_effect=fake_generate):
+        svg = worker.render_composite_adhoc("alice", {"theme": "paper"}, "grade")
+
+    assert svg == "<svg>g</svg>"
+    assert captured["theme"] == "paper"
+    assert captured["enabled"] == ["grade"]
+    # Stored settings untouched by the ad-hoc render.
+    assert dbmod.get_settings("alice")["settings"]["theme"] == "midnight"
