@@ -561,9 +561,16 @@ def auth_github_login():
 
 
 def _derived_redirect_uri() -> str:
-    # Works behind cloudflared: the X-Forwarded-Proto/Host headers are set.
+    # The tunnel does not reliably forward the original scheme, so
+    # X-Forwarded-Proto can be absent and request.scheme is then http. GitHub
+    # compares redirect_uri against the callback registered on the OAuth app
+    # character for character, so an http:// value is rejected with "The
+    # redirect_uri is not associated with this application" and sign-in becomes
+    # impossible. Anything that is not a local dev host is served over https.
     proto = request.headers.get("X-Forwarded-Proto") or request.scheme
     host = request.headers.get("X-Forwarded-Host") or request.host
+    if host.split(":")[0] not in ("localhost", "127.0.0.1"):
+        proto = "https"
     return f"{proto}://{host}/api/auth/github/callback"
 
 
