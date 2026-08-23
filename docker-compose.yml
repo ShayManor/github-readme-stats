@@ -1,0 +1,72 @@
+# Self-hosting gh-stats.
+#
+# Runs the same three services and the same published images that gh-stats.com
+# runs. Everything is optional except GITHUB_PAT and FETCHER_INTERNAL_TOKEN.
+#
+#   cp .env.example .env    # then put your PAT in it
+#   docker compose up -d --build
+#   open http://localhost:5002
+#
+# The production deploy uses deploy/compose.yml instead; this file is the
+# stripped-down version for running it on your own box.
+
+name: ghstats
+
+x-fetcher-env: &fetcher-env
+  GITHUB_PAT: ${GITHUB_PAT:?set GITHUB_PAT in .env - see .env.example}
+  FETCHER_INTERNAL_TOKEN: ${FETCHER_INTERNAL_TOKEN:?set FETCHER_INTERNAL_TOKEN in .env - any random string}
+
+services:
+  fetcher:
+    build: ./fetcher
+    image: ghstats-fetcher:local
+    restart: unless-stopped
+    environment:
+      <<: *fetcher-env
+      GENERATOR_URL: http://generator:5002
+    volumes:
+      - ./data/fetcher:/app/data
+
+  fetcher-cron:
+    build: ./fetcher
+    image: ghstats-fetcher:local
+    restart: unless-stopped
+    command: ["python", "-m", "src.cron"]
+    environment: *fetcher-env
+    volumes:
+      - ./data/fetcher:/app/data
+    depends_on: [fetcher]
+
+  generator:
+    build: ./generator
+    image: ghstats-generator:local
+    restart: unless-stopped
+    environment: &generator-env
+      FETCHER_URL: http://fetcher:5001
+      FETCHER_INTERNAL_TOKEN: ${FETCHER_INTERNAL_TOKEN:?set FETCHER_INTERNAL_TOKEN in .env - any random string}
+    volumes:
+      - ./data/generator:/app/data
+    ports:
+      - "${GHSTATS_PORT:-5002}:5002"
+    depends_on: [fetcher]
+
+  generator-worker:
+    build: ./generator
+    image: ghstats-generator:local
+    restart: unless-stopped
+    command: ["python", "-m", "src.worker"]
+    environment: *generator-env
+    volumes:
+      - ./data/generator:/app/data
+    depends_on: [generator]
+
+  edge:
+    build: ./edge
+    image: ghstats-edge:local
+    restart: unless-stopped
+    environment:
+      GENERATOR_URL: http://generator:5002
+      FETCHER_INTERNAL_TOKEN: ${FETCHER_INTERNAL_TOKEN:?set FETCHER_INTERNAL_TOKEN in .env - any random string}
+    ports:
+      - "${GHSTATS_EDGE_PORT:-5003}:5003"
+    depends_on: [generator]

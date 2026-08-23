@@ -276,6 +276,33 @@ per account, so save it for when it matters.
 
 ---
 
+## Self-hosting
+
+The public instance at `gh-stats.com` is free and you do not need to run your
+own. Self-host if you want your own rate limit, private repository data staying
+on your hardware, or control over when cards rebuild.
+
+You need Docker and a GitHub token. The token needs no scopes for public data;
+it exists to raise your GitHub API rate limit.
+
+```bash
+git clone https://github.com/ShayManor/github-readme-stats
+cd github-readme-stats
+cp .env.example .env          # put your token in GITHUB_PAT
+docker compose up -d --build
+```
+
+Then open `http://localhost:5002` and embed from your own host:
+
+```md
+![stats](http://localhost:5002/api/YOUR_USERNAME)
+```
+
+Three services come up behind `docker compose`: `fetcher` talks to GitHub and
+owns the token, `generator` renders the SVGs and serves the web UI on 5002, and
+`edge` is a caching proxy on 5003 that serves cards at `/<username>`. Data lives
+in `./data`. Set `GHSTATS_PORT` to move the web UI off 5002.
+
 ## FAQ
 
 **Can I use a private GitHub account?**
