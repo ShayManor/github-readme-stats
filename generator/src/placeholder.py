@@ -10,6 +10,7 @@ _MESSAGES = {
     "building":     ("Building @{u}'s widget\u2026", "This usually takes under a minute."),
     "rate_limited": ("Too many new users today",  "Try again tomorrow."),
     "not_found":    ("GitHub user @{u} doesn't exist", "Check the spelling of the username."),
+    "unsubstituted": ("Replace YOUR_USERNAME in the URL", "Put your own GitHub username there, e.g. /api/octocat."),
 }
 
 

@@ -105,7 +105,7 @@ def test_attribution_is_legible_and_consistent(name):
     assert node.get("text-anchor") == "middle"
 
 
-@pytest.mark.parametrize("variant", ["building", "rate_limited", "not_found"])
+@pytest.mark.parametrize("variant", ["building", "rate_limited", "not_found", "unsubstituted"])
 def test_placeholder_cards_have_attribution(variant):
     svg = placeholder.render(variant, "alice", theme="dark")
     assert "Generated with gh-stats.com" in svg

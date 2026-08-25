@@ -458,6 +458,20 @@ def test_data_unknown_user_enrolls_when_under_both_caps(client, monkeypatch):
     assert dbmod.get_settings("testuser") is not None
 
 
+# ---- README snippet pasted without substituting the username ----
+
+
+@pytest.mark.parametrize("name", ["YOUR_USERNAME", "your_username", "yourusername", "username"])
+def test_unsubstituted_placeholder_returns_card_not_400(client, name):
+    """The README snippet uses YOUR_USERNAME. People paste it as-is, which
+    renders a broken image on their profile. Serve instructions instead."""
+    r = client.get(f"/api/{name}")
+    assert r.status_code == 200
+    assert r.mimetype == "image/svg+xml"
+    assert r.headers["X-Widget-Status"] == "unsubstituted"
+    assert b"Replace YOUR_USERNAME" in r.data
+
+
 # ---- /api/top-langs compat shim for upstream github-readme-stats URLs ----
 
 

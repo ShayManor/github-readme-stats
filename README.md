@@ -8,6 +8,10 @@ your account, charts your contribution timeline, highlights your top
 collaborators, breaks down your languages, tracks your commit streaks,
 and earns you tags like `Backend`, `ML`, or `Founder #42`.
 
+[![example card](https://gh-stats.com/api/shaymanor)](https://gh-stats.com)
+
+That card is live, not a screenshot. Swap in your own username:
+
 ```md
 ![my stats](https://gh-stats.com/api/YOUR_USERNAME)
 ```

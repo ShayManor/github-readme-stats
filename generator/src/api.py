@@ -709,10 +709,20 @@ def internal_analytics_events():
     return jsonify({"ingested": n})
 
 
+# Literal placeholders from the README snippets. Lowercased because the
+# username normaliser lowercases before this is reached.
+_DOC_PLACEHOLDERS = {"your_username", "yourusername", "your-username", "username"}
+
+
 @app.route("/api/<username>", methods=["GET"])
 @track_request("composite")
 @rate_limited("read")
 def get_widget(username: str):
+    if username.lower() in _DOC_PLACEHOLDERS:
+        # People paste the README snippet without swapping YOUR_USERNAME for
+        # their own name, so GitHub renders a broken image on their profile.
+        # A card that says what to do is more use to them than a JSON 400.
+        return _placeholder_response("unsubstituted", username)
     if not is_valid_username(username):
         return jsonify({"error": "invalid_username"}), 400
     return _serve(username, widget_name="composite")
