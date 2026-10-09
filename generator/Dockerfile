@@ -17,6 +17,7 @@ COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY src ./src
+COPY gunicorn.conf.py ./
 RUN mkdir -p /app/src/static /app/data
 COPY --from=frontend-build /app/frontend/dist/ /app/src/static/
 
