@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GitHub README stats card themes: dark, light and auto-switching</title>
+<meta name="description"
+      content="Five themes for a GitHub profile stats card, with a live preview and a copy-paste line for each, plus the snippet that switches between dark and light with the viewer's GitHub theme."/>
+<link rel="canonical" href="https://gh-stats.com/github-readme-themes.html"/>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+<meta property="og:type" content="article"/>
+<meta property="og:site_name" content="gh-stats"/>
+<meta property="og:url" content="https://gh-stats.com/github-readme-themes.html"/>
+<meta property="og:title" content="GitHub README stats card themes"/>
+<meta property="og:description"
+      content="Five themes, a live preview of each, and dark/light auto-switching in one snippet."/>
+<meta property="og:image" content="https://gh-stats.com/og.png"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script type="module">
+  // Same GA4 stream as the SPA (index.html), so this page's traffic and its
+  // referrers land in the existing property instead of going unmeasured.
+  import {initializeApp} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+  import {getAnalytics} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-analytics.js";
+  getAnalytics(initializeApp({
+      apiKey: "AIzaSyCy2pUW8Geo0Aagq9mTYKlfCpa9GUIXpy8",
+      authDomain: "gh-stats-284de.firebaseapp.com",
+      projectId: "gh-stats-284de",
+      storageBucket: "gh-stats-284de.firebasestorage.app",
+      messagingSenderId: "723662839762",
+      appId: "1:723662839762:web:4ba5337f6489ea67dc320b",
+      measurementId: "G-228GR89RYX"
+  }));
+</script>
+<style>
+  :root{
+    --bg:#f9fafb; --card:#ffffff; --line:#e5e7eb;
+    --ink:#1f2937; --muted:#6b7280; --faint:#9ca3af; --accent:#0969da;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+       line-height:1.65}
+  main{max-width:760px;margin:0 auto;padding:56px 24px 96px}
+  h1{font-family:'Instrument Serif',Georgia,serif;font-weight:400;
+     font-size:2.6rem;line-height:1.15;letter-spacing:-.01em;margin:0 0 16px}
+  h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;
+     font-size:1.65rem;margin:48px 0 12px;letter-spacing:-.01em}
+  p{margin:0 0 16px}
+  .lede{font-size:1.08rem;color:var(--muted);margin-bottom:32px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code,pre{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.86rem}
+  pre{background:var(--card);border:1px solid var(--line);border-radius:10px;
+      padding:14px 16px;overflow-x:auto;margin:0 0 16px}
+  code:not(pre code){background:#f3f4f6;border-radius:5px;padding:.12em .38em;font-size:.85em}
+  .tablewrap{overflow-x:auto;margin:0 0 16px}
+  table{border-collapse:collapse;width:100%;font-size:.86rem;background:var(--card);
+        border:1px solid var(--line);border-radius:10px}
+  th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);
+        vertical-align:top}
+  th{font-weight:600;color:var(--muted);font-size:.78rem;text-transform:uppercase;
+     letter-spacing:.04em}
+  tr:last-child td{border-bottom:none}
+  td code{white-space:nowrap}
+  figure{margin:0 0 28px}
+  figure img{width:100%;max-width:400px;display:block;border-radius:12px}
+  figcaption{color:var(--faint);font-size:.8rem;margin-top:8px}
+  .clip{position:relative;max-width:340px;max-height:400px;overflow:hidden;
+        border-radius:12px}
+  .clip img{width:100%;display:block;border-radius:12px}
+  .clip::after{content:"";position:absolute;left:0;right:0;bottom:0;height:72px;
+               background:linear-gradient(to top,var(--bg),transparent)}
+  .cta{display:inline-block;background:var(--ink);color:#fff;border-radius:9px;
+       padding:11px 20px;font-weight:600;font-size:.92rem;margin:8px 0 0}
+  .cta:hover{text-decoration:none;opacity:.9}
+  .note{border-left:3px solid var(--line);padding:2px 0 2px 16px;color:var(--muted);
+        font-size:.92rem;margin:0 0 16px}
+  footer{border-top:1px solid var(--line);margin-top:64px;padding-top:20px;
+         color:var(--faint);font-size:.82rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;margin:0 0 16px}
+  .grid .clip{max-height:300px}
+  .grid h3{font-size:1rem;margin:0 0 8px}
+  .grid pre{font-size:.72rem;margin-top:10px}
+  @media (max-width:640px){h1{font-size:2.05rem}main{padding:36px 20px 72px}}
+</style>
+</head>
+<body>
+<main>
+
+  <h1>Stats card themes for your GitHub profile README</h1>
+
+  <p class="lede">
+    A gh-stats card takes one <code>theme</code> parameter. Pick one of five, or serve a dark
+    card to dark-mode visitors and a light one to everyone else.
+  </p>
+
+  <h2>The five themes</h2>
+
+  <div class="grid">
+    <div>
+      <h3>midnight</h3>
+      <div class="clip"><img loading="lazy" src="https://gh-stats.com/api/ShayManor?theme=midnight" alt="gh-stats card in the midnight theme"/></div>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:.86rem">Dark slate. The default look.</p>
+      <pre><code>?theme=midnight</code></pre>
+    </div>
+    <div>
+      <h3>onyx</h3>
+      <div class="clip"><img loading="lazy" src="https://gh-stats.com/api/ShayManor?theme=onyx" alt="gh-stats card in the onyx theme"/></div>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:.86rem">High-contrast neon on pure black.</p>
+      <pre><code>?theme=onyx</code></pre>
+    </div>
+    <div>
+      <h3>nord</h3>
+      <div class="clip"><img loading="lazy" src="https://gh-stats.com/api/ShayManor?theme=nord" alt="gh-stats card in the nord theme"/></div>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:.86rem">Muted pastels on slate blue.</p>
+      <pre><code>?theme=nord</code></pre>
+    </div>
+    <div>
+      <h3>clean</h3>
+      <div class="clip"><img loading="lazy" src="https://gh-stats.com/api/ShayManor?theme=clean" alt="gh-stats card in the clean theme"/></div>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:.86rem">White, for light-mode profiles.</p>
+      <pre><code>?theme=clean</code></pre>
+    </div>
+    <div>
+      <h3>paper</h3>
+      <div class="clip"><img loading="lazy" src="https://gh-stats.com/api/ShayManor?theme=paper" alt="gh-stats card in the paper theme"/></div>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:.86rem">Warm off-white.</p>
+      <pre><code>?theme=paper</code></pre>
+    </div>
+  </div>
+
+  <h2>Use a theme</h2>
+
+  <p>Add <code>?theme=</code> to the card URL in your README, replace the username, and commit:</p>
+
+  <pre><code>[![GitHub stats](https://gh-stats.com/api/YOUR_USERNAME?theme=nord)](https://gh-stats.com)</code></pre>
+
+  <p>Leave the parameter out and the card uses midnight.</p>
+
+  <h2>Switch with the viewer's GitHub theme</h2>
+
+  <p>
+    GitHub renders <code>&lt;picture&gt;</code> in READMEs and honours
+    <code>prefers-color-scheme</code>, so each visitor sees the card that matches their
+    GitHub appearance setting:
+  </p>
+
+  <pre><code>&lt;a href="https://gh-stats.com"&gt;
+  &lt;picture&gt;
+    &lt;source media="(prefers-color-scheme: dark)"
+            srcset="https://gh-stats.com/api/YOUR_USERNAME?theme=onyx"/&gt;
+    &lt;source media="(prefers-color-scheme: light)"
+            srcset="https://gh-stats.com/api/YOUR_USERNAME?theme=clean"/&gt;
+    &lt;img alt="GitHub stats" src="https://gh-stats.com/api/YOUR_USERNAME?theme=clean"/&gt;
+  &lt;/picture&gt;
+&lt;/a&gt;</code></pre>
+
+  <p>Any dark theme works in the first line and any light one in the second.</p>
+
+  <a class="cta" href="https://gh-stats.com/">Preview every theme with your username</a>
+
+  <p style="margin-top:24px">
+    New to profile READMEs? Start with
+    <a href="https://gh-stats.com/github-profile-readme.html">how to create one</a>.
+    Coming from github-readme-stats? See the
+    <a href="https://gh-stats.com/github-readme-stats-alternative.html">migration guide</a>.
+  </p>
+
+  <h2>Common questions</h2>
+
+  <p>
+    <strong>Can I make a theme the default without the parameter?</strong> Yes. Sign in on
+    <a href="https://gh-stats.com/">gh-stats.com</a> with the GitHub account the card belongs
+    to, pick the theme, and save. <code>/api/YOUR_USERNAME</code> then uses it.
+  </p>
+
+  <p>
+    <strong>Does changing the theme reset my card?</strong> No. The theme changes colours
+    only; the data is the same.
+  </p>
+
+  <footer>
+    <a href="https://gh-stats.com/">gh-stats.com</a> &middot;
+    <a href="https://github.com/ShayManor/github-readme-stats">source on GitHub</a> &middot;
+    MIT licensed
+  </footer>
+
+</main>
+</body>
+</html>
