@@ -13,7 +13,7 @@ and earns you tags like `Backend`, `ML`, or `Founder #42`.
 That card is live, not a screenshot. Swap in your own username:
 
 ```md
-![my stats](https://gh-stats.com/api/YOUR_USERNAME)
+[![my stats](https://gh-stats.com/api/YOUR_USERNAME)](https://gh-stats.com)
 ```
 
 <img src="./assets/examples/composite-midnight.svg" width="420" alt="composite widget, midnight theme" />
@@ -45,7 +45,7 @@ That card is live, not a screenshot. Swap in your own username:
 5. Paste this one line into your profile README:
 
    ```md
-   ![my stats](https://gh-stats.com/api/YOUR_USERNAME)
+   [![my stats](https://gh-stats.com/api/YOUR_USERNAME)](https://gh-stats.com)
    ```
 
 The image URL is stable. Once it's in your README you can change

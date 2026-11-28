@@ -156,7 +156,7 @@ export function ResultScreen({ username, generating, generatedSvg, generateError
               </div>
               <p className="mt-3 text-xs text-gray-500">
                 Paste it into <code className="text-gray-600">{username}/{username}</code>, the repo GitHub shows on your profile.{' '}
-                <a href={editReadmeUrl} target="_blank" rel="noopener noreferrer" className="text-gray-700 underline hover:text-gray-900">Open your README</a>
+                <a href={editReadmeUrl} onClick={copy} target="_blank" rel="noopener noreferrer" className="text-gray-700 underline hover:text-gray-900">Copy &amp; open your README</a>
                 {' \u00b7 '}
                 <a href={createRepoUrl} target="_blank" rel="noopener noreferrer" className="text-gray-700 underline hover:text-gray-900">Create the repo</a>
               </p>

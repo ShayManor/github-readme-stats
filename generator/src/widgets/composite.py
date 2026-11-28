@@ -125,7 +125,9 @@ def compose_widget(
         fill="none" stroke="{t["card_border"]}" stroke-width="1"/>
   {header}
   {embedded}
+  <a href="https://gh-stats.com/?ref=card" xlink:href="https://gh-stats.com/?ref=card" target="_top">
   <text x="{total_w // 2}" y="{total_h - 8}" text-anchor="middle"
         font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif"
         font-size="10" fill="{t["text_secondary"]}" opacity="0.75">Generated with gh-stats.com</text>
+  </a>
 </svg>'''
