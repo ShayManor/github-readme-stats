@@ -827,7 +827,8 @@ def get_user_data(username: str):
         # Daily cap is the abuse backstop: a botnet typing random names
         # can't burn through the GitHub PAT budget past this number.
         if _enrollment_capped():
-            return jsonify({"status": "rate_limited"}), 429
+            cap = "daily" if db.enrollments_today() >= config.ENROLLMENT_DAILY_CAP else "hourly"
+            return jsonify({"status": "rate_limited", "cap": cap}), 429
         defaults = {
             "theme": "dark",
             "enabled": config.ENABLED_WIDGETS,

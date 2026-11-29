@@ -41,6 +41,11 @@ services:
       BUILD_VERSION: ${IMAGE_TAG:-}
       DEV_DASHBOARD_USER: ${DEV_DASHBOARD_USER:?missing DEV_DASHBOARD_USER}
       DEV_DASHBOARD_PASSWORD: ${DEV_DASHBOARD_PASSWORD:?missing DEV_DASHBOARD_PASSWORD}
+      ENROLLMENT_HOURLY_CAP: "120"
+      ENROLLMENT_DAILY_CAP: "1500"
+      # Fallback while Caddy sends every visitor as 127.0.0.1 (one shared
+      # bucket). Remove once Caddy forwards Cf-Connecting-Ip as X-Forwarded-For.
+      RATE_LIMIT_READ_MAX: "30000"
     volumes:
       - ${HOME}/ghstats/data/generator:/app/data
     ports:

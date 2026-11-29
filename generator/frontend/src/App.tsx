@@ -262,7 +262,9 @@ export default function App() {
           return
         }
         if (r.status === 429 || status === 'rate_limited') {
-          setFetchError('Enrollment limit reached — try again tomorrow')
+          setFetchError((body as { cap?: string }).cap === 'daily'
+            ? 'Enrollment limit reached — try again tomorrow'
+            : 'Enrollment limit reached — try again in an hour')
           setFetchDone(true)
           return
         }

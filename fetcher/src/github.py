@@ -714,7 +714,7 @@ def fetch_github_data(
     avatar_b64 = ""
     avatar_url = user.get("avatar_url") if isinstance(user, dict) else None
     with ThreadPoolExecutor(max_workers=2, thread_name_prefix="fetch-stage2") as pool:
-        fut_lang = pool.submit(_enrich_repo_languages, repos, source)
+        fut_lang = pool.submit(_enrich_repo_languages, repos, source, username)
         fut_avatar = pool.submit(source.fetch_avatar, avatar_url) if avatar_url else None
         fut_lang.result()
         if fut_avatar is not None:
@@ -733,13 +733,19 @@ def fetch_github_data(
     }
 
 
-def _enrich_repo_languages(repos: list, source: GitHubDataSource) -> None:
+def _enrich_repo_languages(repos: list, source: GitHubDataSource, username: str = "") -> None:
     """Mutates `repos` in-place, attaching `language_bytes: {lang: bytes}` to
     each repo. Uses a small thread pool — one REST call per repo is cheap
     individually, but sequentially N repos would block the fetch noticeably."""
     if not repos:
         return
     names = [(i, r["full_name"]) for i, r in enumerate(repos) if r.get("full_name")]
+    if username:
+        owner = username.lower()
+        names = [(i, fn) for i, fn in names
+                 if not repos[i].get("fork") and fn.split("/")[0].lower() == owner]
+        names.sort(key=lambda p: repos[p[0]].get("pushed_at") or "", reverse=True)
+        names = names[:config.LANGUAGE_MAX_REPOS]
     print(f"  Fetching language byte breakdown for {len(names)} repos...")
     with ThreadPoolExecutor(max_workers=10) as pool:
         futures = {pool.submit(source.fetch_repo_languages, fn): i for i, fn in names}
