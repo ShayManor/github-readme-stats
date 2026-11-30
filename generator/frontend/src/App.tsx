@@ -350,6 +350,13 @@ export default function App() {
           setGenerateError(body.status === 'not_found' ? 'User not found' : 'Not enrolled')
           return
         }
+        if (r.status === 503) {
+          const body = await r.json().catch(() => ({} as { error?: string }))
+          if (body.error === 'github_rate_limited') {
+            setGenerateError("GitHub's API limit is reached for now. Your card builds automatically once it resets (within the hour), and you can paste the embed now.")
+            return
+          }
+        }
         if (!r.ok) {
           setGenerateError(`Generate failed (HTTP ${r.status})`)
           return

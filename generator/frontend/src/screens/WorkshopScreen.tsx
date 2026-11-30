@@ -540,6 +540,16 @@ export function WorkshopScreen({
                                 />
                               </div>
                             )}
+                            {w.id === 'grade' && (
+                              <a
+                                href="https://github.com/ShayManor/github-readme-stats#how-the-score-works"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[10px] text-gray-500 underline"
+                              >
+                                How the score works
+                              </a>
+                            )}
 
                             {w.id === 'impact' && (
                               <div>

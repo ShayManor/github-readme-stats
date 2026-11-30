@@ -1135,7 +1135,14 @@ def generate(username: str):
         widgets = worker.render_widgets_now(username)
     except LookupError:
         return jsonify({"error": "not_enrolled"}), 404
-    except Exception:
+    except Exception as e:
+        # The fetcher answers 503 when GitHub's quota is spent; the card
+        # still builds on its own once it resets, so say that, not 502.
+        if getattr(getattr(e, "response", None), "status_code", None) == 503:
+            resp = jsonify({"error": "github_rate_limited"})
+            resp.status_code = 503
+            resp.headers["Retry-After"] = "600"
+            return resp
         log.exception("generate failed for %s", username)
         return jsonify({"error": "render_failed"}), 502
     finally:

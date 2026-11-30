@@ -115,6 +115,28 @@ Overall score (0 to 100), letter grade, and your top role tags.
 ![grade](https://gh-stats.com/api/YOUR_USERNAME/grade.svg)
 ```
 
+#### How the score works
+
+The score is a weighted sum of seven public signals. Each signal earns
+0 to 100 points, reaching 100 at the cap shown, and the weights add up to
+100%.
+
+| Signal | Weight | Cap |
+| --- | --- | --- |
+| Contributions, all time (commits, PRs, issues, reviews) | 33% | 3,000 |
+| Active weeks in the last year | 22% | 40 |
+| Repositories (owned and contributed to, at most 50 counted) | 15% | 40 |
+| Stars across those repositories | 11% | 200 |
+| Forks across those repositories | 8% | 20 |
+| Recent public events | 8% | 80 |
+| Followers | 3% | 100 |
+
+Letters follow the total: S++ from 97, S+ 93, S 89, A++ 86, A+ 82, A 78,
+A- 72, B++ 68, B+ 64, B 58, B- 50, C+ 42, and C below that. The score
+measures the volume and regularity of public activity, not code quality.
+Private work is invisible to it. To leave it off your card, turn off the
+Grade widget in the editor.
+
 ### Impact
 
 Your contribution volume over the last 6 months, drawn as a smooth area
