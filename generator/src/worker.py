@@ -10,6 +10,7 @@ re-renders triggered by the Generate button.
 Run as its own container: CMD python -m src.worker
 """
 import logging
+import random
 import time
 from dataclasses import asdict
 
@@ -18,6 +19,22 @@ from .widgets import compose_widget
 
 log = logging.getLogger("generator.worker")
 MAX_ATTEMPTS = 3
+# A fetcher 503 means GitHub's quota is spent. Retrying in seconds burns all
+# attempts before the hourly reset, so back off exponentially (1, 2, 4, ...
+# minutes, jittered, capped at an hour) and allow enough attempts to span
+# a full quota window.
+RATE_LIMIT_MAX_ATTEMPTS = 8
+RATE_LIMIT_BACKOFF_CAP_S = 3600
+
+
+def _rate_limit_delay(e: Exception, attempts: int) -> float:
+    resp = getattr(e, "response", None)
+    try:
+        retry_after = float(resp.headers.get("Retry-After"))
+    except (AttributeError, TypeError, ValueError):
+        retry_after = 0
+    delay = max(retry_after, 60 * 2 ** (attempts - 1))
+    return min(delay * random.uniform(0.8, 1.2), RATE_LIMIT_BACKOFF_CAP_S)
 
 
 def _compute_widget_data(payload: dict, settings: dict, username: str) -> dict:
@@ -133,6 +150,12 @@ def process_one() -> bool:
         log.info("prefetched + rendered widgets for %s", username)
         return True
     except Exception as e:
+        if getattr(getattr(e, "response", None), "status_code", None) == 503:
+            retry = job["attempts"] < RATE_LIMIT_MAX_ATTEMPTS
+            db.fail_job(job["id"], str(e)[:500], retry=retry,
+                        delay_s=_rate_limit_delay(e, job["attempts"]))
+            log.warning("prefetch rate-limited for %s (retry=%s): %s", username, retry, e)
+            return True
         retry = job["attempts"] < MAX_ATTEMPTS
         db.fail_job(job["id"], str(e)[:500], retry=retry)
         log.warning("prefetch failed for %s (retry=%s): %s", username, retry, e)

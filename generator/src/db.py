@@ -493,8 +493,11 @@ def pending_job_count() -> int:
 def claim_next_job() -> Optional[dict]:
     now = _now()
     with _settings_conn() as c:
+        # A pending job whose updated_at is in the future is backing off
+        # (see fail_job's delay_s) and is not claimable yet.
         row = c.execute(
-            "SELECT * FROM jobs WHERE status='pending' ORDER BY created_at LIMIT 1"
+            "SELECT * FROM jobs WHERE status='pending' AND updated_at <= ? ORDER BY created_at LIMIT 1",
+            (now,),
         ).fetchone()
         if row is None:
             return None
@@ -511,11 +514,14 @@ def complete_job(job_id: int) -> None:
         c.commit()
 
 
-def fail_job(job_id: int, err: str, retry: bool) -> None:
+def fail_job(job_id: int, err: str, retry: bool, delay_s: float = 0) -> None:
     status = "pending" if retry else "failed"
+    when = _now()
+    if retry and delay_s > 0:
+        when = (datetime.utcnow() + timedelta(seconds=delay_s)).isoformat(timespec="seconds") + "Z"
     with _settings_conn() as c:
         c.execute("UPDATE jobs SET status=?, last_error=?, updated_at=? WHERE id=?",
-                  (status, err, _now(), job_id))
+                  (status, err, when, job_id))
         c.commit()
 
 

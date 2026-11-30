@@ -911,7 +911,10 @@ def _serve(username: str, widget_name: str) -> Response:
     overrides = sanitize_settings_query(request.args)
     if widget_name != "composite":
         overrides = {k: v for k, v in overrides.items() if k == "theme"}
-    if overrides and current_hash != "not_found":
+    # No current widget means no build has landed yet, so the fetcher likely
+    # has no data either; an ad hoc render would trigger a GitHub fetch per
+    # request. Fall through to the building placeholder instead.
+    if overrides and current_hash is not None and current_hash != "not_found":
         # Honor the possibly-overridden theme for error placeholders.
         override_theme = overrides.get("theme") if isinstance(overrides.get("theme"), str) else None
         effective_theme = override_theme or theme
