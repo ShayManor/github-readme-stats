@@ -41,7 +41,7 @@ That card is live, not a screenshot. Swap in your own username:
 2. Sign in with GitHub. Signing in is how you prove ownership of the
    username, and it unlocks the editor.
 3. Pick a theme, reorder widgets, add any custom tags or achievements.
-4. Click **Generate**.
+4. Click **Get embed code**.
 5. Paste this one line into your profile README:
 
    ```md
@@ -345,7 +345,7 @@ Sign in with GitHub at <https://gh-stats.com/api/>. Only the account whose
 login matches the username can edit that widget's settings.
 
 **Can I change the widget without re-embedding?**
-Yes. The image URL is stable. Edit in the editor, click **Generate**,
+Yes. The image URL is stable. Edit in the editor, click **Get embed code**,
 and the next fetch serves the new version. GitHub's image cache may
 delay propagation by a few minutes.
 

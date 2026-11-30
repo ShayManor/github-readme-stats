@@ -375,7 +375,7 @@ export function WorkshopScreen({
             onClick={onGenerate}
             className="w-full py-3 rounded-xl bg-gray-800 text-white text-sm font-medium hover:bg-gray-700 transition-colors mb-6"
           >
-            Generate →
+            Get embed code →
           </button>
 
           {fetchError && (
