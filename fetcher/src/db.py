@@ -122,7 +122,7 @@ def users_due_for_refresh(hours: int, active_within_days: int) -> list[str]:
     active_after = (datetime.utcnow() - timedelta(days=active_within_days)).isoformat(timespec="seconds") + "Z"
     with _connect() as c:
         rows = c.execute(
-            "SELECT username FROM users WHERE fetched_at < ? AND last_requested_at > ?",
+            "SELECT username FROM users WHERE fetched_at < ? AND last_requested_at > ? ORDER BY fetched_at",
             (stale_before, active_after),
         ).fetchall()
     return [r["username"] for r in rows]

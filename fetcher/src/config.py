@@ -7,6 +7,12 @@ GITHUB_PAT = os.getenv("GITHUB_PAT", "")
 INTERNAL_TOKEN = os.getenv("FETCHER_INTERNAL_TOKEN", "")
 REFRESH_INTERVAL_HOURS = int(os.getenv("FETCHER_REFRESH_INTERVAL_HOURS", "24"))
 TRIAL_GC_DAYS = int(os.getenv("FETCHER_TRIAL_GC_DAYS", "7"))
+# The hourly refresh tick stops once the PAT's core budget falls under this
+# reserve, so new sign-ups still get fetched, and refreshes at most this many
+# users per tick, so a day's worth of sign-ups going stale together is spread
+# over several hours. Oldest-fetched users go first; the rest wait a tick.
+REFRESH_CORE_RESERVE = int(os.getenv("FETCHER_REFRESH_CORE_RESERVE", "1500"))
+REFRESH_MAX_PER_TICK = int(os.getenv("FETCHER_REFRESH_MAX_PER_TICK", "60"))
 API_TIMEOUT = int(os.getenv("API_TIMEOUT", "15"))
 
 # Generator URL is used as a callback target when a /fetch-async background
