@@ -47,19 +47,26 @@ class GitHubTransientError(Exception):
     next successful fetch. Propagate it instead so the caller aborts the fetch
     and keeps the previously-cached record."""
 
+    def __init__(self, msg="", retry_after=None):
+        super().__init__(msg)
+        # Seconds from GitHub's Retry-After header, when it sent one.
+        self.retry_after = retry_after
+
 
 def _raise_if_transient(resp) -> None:
     """Raise GitHubTransientError if `resp` looks like a rate limit or server
     error. A genuine NOT_FOUND (unknown user) is left alone — that is a real,
     persistable "this user has no data" answer, not a transient failure."""
+    retry_after = resp.headers.get("Retry-After")
+    retry_after = int(retry_after) if retry_after and retry_after.isdigit() else None
     if resp.status_code in (429, 500, 502, 503, 504):
-        raise GitHubTransientError(f"HTTP {resp.status_code}")
+        raise GitHubTransientError(f"HTTP {resp.status_code}", retry_after)
     # Primary/secondary REST rate limits come back as 403 with the remaining
     # budget at 0 (or a "secondary rate limit" message).
     if resp.status_code == 403 and resp.headers.get("X-RateLimit-Remaining") == "0":
-        raise GitHubTransientError("REST rate limit exhausted")
+        raise GitHubTransientError("REST rate limit exhausted", retry_after)
     if resp.status_code == 403 and "rate limit" in (resp.text or "").lower():
-        raise GitHubTransientError("REST rate limit exhausted")
+        raise GitHubTransientError("REST rate limit exhausted", retry_after)
     # GraphQL reports rate limits as HTTP 200 with an `errors` array — the same
     # 200 that a valid response uses — so the body has to be inspected.
     try:

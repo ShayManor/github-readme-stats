@@ -13,6 +13,12 @@ TRIAL_GC_DAYS = int(os.getenv("FETCHER_TRIAL_GC_DAYS", "7"))
 # over several hours. Oldest-fetched users go first; the rest wait a tick.
 REFRESH_CORE_RESERVE = int(os.getenv("FETCHER_REFRESH_CORE_RESERVE", "1500"))
 REFRESH_MAX_PER_TICK = int(os.getenv("FETCHER_REFRESH_MAX_PER_TICK", "60"))
+# GitHub's secondary (burst) limits trip when refreshes run back to back. The
+# tick pauses between users; on a rate limit it waits Retry-After (else the
+# default, capped) and retries that user once, then stops and defers the rest.
+REFRESH_USER_PAUSE = float(os.getenv("FETCHER_REFRESH_USER_PAUSE", "1.5"))
+REFRESH_RETRY_SLEEP = int(os.getenv("FETCHER_REFRESH_RETRY_SLEEP", "60"))
+REFRESH_RETRY_SLEEP_MAX = int(os.getenv("FETCHER_REFRESH_RETRY_SLEEP_MAX", "120"))
 API_TIMEOUT = int(os.getenv("API_TIMEOUT", "15"))
 
 # Generator URL is used as a callback target when a /fetch-async background
