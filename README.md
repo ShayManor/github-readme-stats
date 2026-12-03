@@ -2,6 +2,7 @@
 
 [![tests](https://github.com/ShayManor/github-readme-stats/actions/workflows/tests.yml/badge.svg)](https://github.com/ShayManor/github-readme-stats/actions/workflows/tests.yml)
 [![build and deploy](https://github.com/ShayManor/github-readme-stats/actions/workflows/deploy.yml/badge.svg)](https://github.com/ShayManor/github-readme-stats/actions/workflows/deploy.yml)
+[![users](https://img.shields.io/endpoint?url=https://pantheos.app/api/analytics/badge/ghstats)](https://gh-stats.com)
 
 A single SVG widget you drop into your GitHub profile README. It scores
 your account, charts your contribution timeline, highlights your top
