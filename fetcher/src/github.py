@@ -793,7 +793,7 @@ def _fetch_collaborators_data(
 
     # Bots and automated accounts that show up as "contributors" but aren't collaborators.
     BOT_LOGINS = {
-        "claude", "claude-code", "dependabot", "dependabot-preview",
+        "claude", "claude-code", "copilot", "dependabot", "dependabot-preview",
         "github-actions", "renovate", "renovate-bot", "imgbot",
         "greenkeeper", "snyk-bot", "codecov",
     }
