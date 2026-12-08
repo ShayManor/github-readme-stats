@@ -746,7 +746,8 @@ def generate_widgets_from_github(
 
     if "collaborators" in enabled_set:
         collabs = compute_collaborators(github_data)
-        widgets["collaborators"] = render_collaborators_widget(collabs, theme, settings=ws.get("collaborators"))
+        if collabs:
+            widgets["collaborators"] = render_collaborators_widget(collabs, theme, settings=ws.get("collaborators"))
 
     if "focus" in enabled_set:
         focus = compute_focus(github_data, hidden_languages=hidden_languages)
