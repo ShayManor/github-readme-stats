@@ -72,6 +72,20 @@ function loadResume(): Resume | null {
   }
 }
 
+// A link such as /?u=octocat (the username box on the guide pages) opens
+// the Workshop for that user. The parameter is removed from the address
+// bar so a reload falls back to the sessionStorage resume above.
+function loadQueryUser(): string | null {
+  try {
+    const u = new URLSearchParams(window.location.search).get('u')?.trim() ?? ''
+    if (!/^[A-Za-z0-9-]{1,39}$/.test(u)) return null
+    window.history.replaceState(null, '', window.location.pathname)
+    return u
+  } catch {
+    return null
+  }
+}
+
 const POLL_INTERVAL_MS = 2000
 const POLL_TIMEOUT_MS = 120_000
 // ResultScreen poll: a bit slower than the workshop poll because each tick
@@ -96,9 +110,10 @@ export default function App() {
   }
   const [me, setMe] = useState<Me>({ login: null })
   // Work in progress left behind by a sign-in redirect, if any.
-  const [resumed] = useState(loadResume)
-  const [step, setStep] = useState<Step>(resumed ? 'workshop' : 'search')
-  const [username, setUsername] = useState(resumed?.username ?? '')
+  const [queryUser] = useState(loadQueryUser)
+  const [resumed] = useState(() => (queryUser ? null : loadResume()))
+  const [step, setStep] = useState<Step>(resumed || queryUser ? 'workshop' : 'search')
+  const [username, setUsername] = useState(resumed?.username ?? queryUser ?? '')
   const [settings, setSettings] = useState<WidgetSettings>(resumed?.settings ?? { ...DEFAULT_SETTINGS })
   const [widgetData, setWidgetData] = useState<WidgetData | null>(null)
   const [fetchDone, setFetchDone] = useState(false)
@@ -302,7 +317,8 @@ export default function App() {
   // the username we came back to.
   useEffect(() => {
     if (resumed) startFetch(resumed.username, true)
-  }, [resumed, startFetch])
+    else if (queryUser) startFetch(queryUser)
+  }, [resumed, queryUser, startFetch])
 
   const handleSearch = (user: string) => {
     setUsername(user)

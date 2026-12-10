@@ -76,6 +76,10 @@
   .cta{display:inline-block;background:var(--ink);color:#fff;border-radius:9px;
        padding:11px 20px;font-weight:600;font-size:.92rem;margin:8px 0 0}
   .cta:hover{text-decoration:none;opacity:.9}
+  .try{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+  .try input{flex:1 1 200px;min-width:0;border:1px solid var(--line);border-radius:9px;
+       padding:10px 14px;font:inherit;font-size:.92rem;color:var(--ink);background:var(--card)}
+  .try .cta{border:0;cursor:pointer;font-family:inherit;margin:0}
   .note{border-left:3px solid var(--line);padding:2px 0 2px 16px;color:var(--muted);
         font-size:.92rem;margin:0 0 16px}
   footer{border-top:1px solid var(--line);margin-top:64px;padding-top:20px;
@@ -110,7 +114,7 @@
     to fill in. After that it is served from cache and refreshed in the background.
   </p>
 
-  <a class="cta" href="https://gh-stats.com/">Preview it on your username</a>
+  <form class="try" action="https://gh-stats.com/" method="get"><input name="u" placeholder="GitHub username" aria-label="GitHub username" required pattern="[A-Za-z0-9\-]{1,39}" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="cta" type="submit">Preview it on your username</button></form>
 
   <h2>Hide languages and pick a theme</h2>
 
