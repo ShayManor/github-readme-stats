@@ -355,9 +355,9 @@ export function WorkshopScreen({
 
   return (
     <div className="min-h-screen animate-fade-in-up">
-      <div className="flex min-h-screen">
+      <div className="flex flex-col md:flex-row min-h-screen">
         {/* Left settings panel */}
-        <div className="w-80 flex-shrink-0 border-r border-gray-200 bg-white p-6 flex flex-col overflow-y-auto">
+        <div className="w-full md:w-80 flex-shrink-0 border-b md:border-b-0 md:border-r border-gray-200 bg-white p-6 flex flex-col overflow-y-auto">
           {/* Back */}
           <button
             onClick={onBack}
@@ -754,8 +754,8 @@ export function WorkshopScreen({
         </div>
 
         {/* Right preview area */}
-        <div className="flex-1 flex items-start justify-center p-8 overflow-auto">
-          <div className="relative">
+        <div className="flex-1 flex items-start justify-center p-4 md:p-8 overflow-auto">
+          <div className="relative max-w-full">
             {isDemoData && svgContent && (
               <div className="flex items-center gap-1.5 mx-auto mb-3 w-fit rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] text-amber-700">
                 <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
@@ -763,9 +763,9 @@ export function WorkshopScreen({
               </div>
             )}
             {svgContent ? (
-              <div dangerouslySetInnerHTML={{ __html: svgContent }} />
+              <div className="[&>svg]:max-w-full [&>svg]:h-auto" dangerouslySetInnerHTML={{ __html: svgContent }} />
             ) : (
-              <div className="w-[420px] h-[600px] rounded-2xl border border-gray-200 bg-white flex items-center justify-center">
+              <div className="w-[420px] max-w-full h-[600px] rounded-2xl border border-gray-200 bg-white flex items-center justify-center">
                 {!fetchDone ? (
                   <div className="w-5 h-5 border-2 border-gray-300 border-t-gray-600 rounded-full animate-spin-slow" />
                 ) : (
