@@ -433,9 +433,10 @@ def test_widget_with_no_output_does_not_reenqueue_forever(client):
     dbmod.point_current_widget("alice", "h1")
 
     before = dbmod.pending_job_count()
-    for _ in range(5):
-        r = client.get("/api/alice/name.svg")
-        assert r.headers["X-Widget-Status"] == "building"
+    with patch("src.worker.render_composite_adhoc", return_value=None):
+        for _ in range(5):
+            r = client.get("/api/alice/name.svg")
+            assert r.headers["X-Widget-Status"] == "empty"
     assert dbmod.pending_job_count() == before
 
 
@@ -1068,3 +1069,37 @@ def test_oauth_redirect_uri_stays_http_on_localhost(client, monkeypatch):
                    headers={"Host": "localhost:5002"})
     assert r.status_code == 302
     assert "redirect_uri=http%3A%2F%2Flocalhost%3A5002" in r.headers["Location"]
+
+
+def _built_without(username, widget):
+    """A finished build whose composite exists but `widget` has no SVG."""
+    dbmod.enroll(username, {"theme": "dark"})
+    dbmod.put_widgets(username, "h1", {"composite": "<svg>composite</svg>"})
+    dbmod.put_widget_data(username, "h1", {"some": "data"})
+    dbmod.point_current_widget(username, "h1")
+
+
+def test_disabled_section_renders_on_demand(client):
+    """A section the owner turned off has no stored SVG after the build.
+    Its standalone URL renders it on demand instead of 'Building' forever."""
+    _built_without("alice", "focus")
+    with patch("src.worker.render_composite_adhoc", return_value="<svg>focus</svg>") as adhoc:
+        r = client.get("/api/alice/focus.svg")
+    assert r.status_code == 200
+    assert r.headers["X-Widget-Status"] == "ready"
+    assert b"focus" in r.data
+    adhoc.assert_called_once_with("alice", {}, "focus")
+
+
+def test_section_with_nothing_to_draw_says_so(client):
+    """No collaborators (or no achievements) means nothing to render. The
+    standalone URL says so instead of showing 'Building' forever."""
+    _built_without("alice", "collaborators")
+    before = dbmod.pending_job_count()
+    with patch("src.worker.render_composite_adhoc", return_value=None):
+        r = client.get("/api/alice/collaborators.svg")
+    assert r.status_code == 200
+    assert r.headers["X-Widget-Status"] == "empty"
+    assert b"Building" not in r.data
+    assert b"Nothing to show" in r.data
+    assert dbmod.pending_job_count() == before

@@ -197,3 +197,13 @@ def test_init_dbs_creates_analytics_schema(tmp_path, monkeypatch):
         cols = {r["name"] for r in c.execute("PRAGMA table_info(events)").fetchall()}
     assert cols == {"id", "ts", "service", "kind", "username",
                     "endpoint", "widget", "status", "latency_ms", "cache_hit"}
+
+
+def test_put_widgets_drops_sections_the_new_build_lacks(tmp_dbs):
+    """A rebuild under the same settings hash that no longer produces a
+    section (e.g. collaborators once the user has none) must not keep
+    serving the old SVG for it."""
+    dbmod.put_widgets("alice", "h1", {"composite": "<svg>c1</svg>", "collaborators": "<svg>old</svg>"})
+    dbmod.put_widgets("alice", "h1", {"composite": "<svg>c2</svg>"})
+    assert dbmod.get_current_widget("alice", "collaborators") is None
+    assert dbmod.get_current_widget("alice", "composite") == "<svg>c2</svg>"

@@ -550,6 +550,12 @@ def put_widgets(username: str, hash_: str, widgets: dict[str, str]) -> None:
                        svg = excluded.svg, built_at = excluded.built_at""",
                 (username, hash_, name, svg, now),
             )
+        # A section this build did not produce must not keep its old SVG.
+        c.execute(
+            f"""DELETE FROM widgets WHERE username=? AND settings_hash=?
+                AND widget_name NOT IN ({",".join("?" * len(widgets))})""",
+            (username, hash_, *widgets),
+        )
         c.execute(
             """INSERT INTO current_widget(username, settings_hash, updated_at)
                VALUES (?, ?, ?)

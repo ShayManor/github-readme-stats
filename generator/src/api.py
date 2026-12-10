@@ -968,7 +968,22 @@ def _serve(username: str, widget_name: str) -> Response:
         if not built and not db.has_open_build(username):
             db.enqueue_build(username)
             _kickoff_prefetch_async(username)
-        return _placeholder_response("building", username, theme=theme)
+        if not built:
+            return _placeholder_response("building", username, theme=theme)
+        # The build landed without this section: the owner turned it off,
+        # or it has nothing to draw. Render it on demand; if it is still
+        # empty, say so instead of showing "Building" forever.
+        if not _GENERATE_SEMAPHORE.acquire(timeout=config.GENERATE_SEMAPHORE_WAIT_S):
+            return _placeholder_response("building", username, theme=theme)
+        try:
+            from . import worker
+            svg = worker.render_composite_adhoc(username, {}, widget_name)
+        except Exception:
+            log.exception("on-demand render failed for %s/%s", username, widget_name)
+        finally:
+            _GENERATE_SEMAPHORE.release()
+        if svg is None:
+            return _placeholder_response("empty", username, theme=theme)
 
     headers = {"X-Widget-Status": "ready",
                "Cache-Control": "public, max-age=3600",

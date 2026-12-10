@@ -11,6 +11,7 @@ _MESSAGES = {
     "rate_limited": ("Too many new users right now",  "Try again later."),
     "not_found":    ("GitHub user @{u} doesn't exist", "Check the spelling of the username."),
     "unsubstituted": ("Replace YOUR_USERNAME in the URL", "Put your own GitHub username there, e.g. /api/octocat."),
+    "empty":        ("Nothing to show for @{u} here", "This section has no data for this account yet."),
 }
 
 
